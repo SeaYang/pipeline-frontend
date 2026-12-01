@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 import { listGitTree, type GitTreeNode } from '@/api/gitlab'
 
 interface Props {
@@ -31,6 +31,18 @@ const treeValue = ref(props.modelValue || (props.allowRoot ? ROOT_KEY : ''))
 
 /** 用于 appName 变化时强制重建 el-tree-select，清空内部节点缓存 */
 const renderKey = ref(0)
+
+/**
+ * 组件内部默认选中根目录时，界面显示"根目录 (./)"，但 v-model 仍为空。
+ * 主动把默认值同步给父组件，避免父组件拿到空值。
+ */
+function syncDefaultRoot() {
+  if (props.allowRoot && treeValue.value === ROOT_KEY && !props.modelValue) {
+    emit('update:modelValue', './')
+  }
+}
+
+onMounted(syncDefaultRoot)
 
 watch(
   () => props.modelValue,

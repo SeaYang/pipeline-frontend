@@ -87,9 +87,16 @@ function findOption(name: string): AppParameterOption | undefined {
   return options.value.find((o) => o.name === name)
 }
 
-/** 参数名变更时重置值（switch 类型默认为 "false"） */
+/** 参数名变更时重置值（switch 类型默认为 "false"，git-tree 类型默认为根目录 "./"） */
 function handleParamChange(row: ConfigRow) {
-  row.value = findOption(row.parameterName)?.componentType === 'switch' ? 'false' : ''
+  const type = findOption(row.parameterName)?.componentType
+  if (type === 'switch') {
+    row.value = 'false'
+  } else if (type === 'git-tree' || type === 'gitlab-tree') {
+    row.value = './'
+  } else {
+    row.value = ''
+  }
 }
 
 // ==================== 提交 ====================
