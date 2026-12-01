@@ -149,8 +149,12 @@ function reconnect() {
 // ===== 重试 / 停止操作 =====
 const actionLoading = ref(false)
 
-/** 当前执行状态 phase */
-const currentPhase = computed(() => detail.value?.status?.phase ?? runDto.value?.status ?? '')
+/**
+ * 当前执行状态 phase。
+ * 优先取 DTO 顶层的 status（平台权威状态，如手动终止的 Cancelled），
+ * 其次取 workflowDetail 里的 Argo phase（快照/节点组装数据可能滞后一帧）。
+ */
+const currentPhase = computed(() => runDto.value?.status || detail.value?.status?.phase || '')
 
 /** 是否失败态（展示重试 + 停止按钮） */
 const isFailure = computed(() => currentPhase.value === 'Failed' || currentPhase.value === 'Error')
